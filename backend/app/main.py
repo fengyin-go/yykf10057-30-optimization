@@ -41,4 +41,7 @@ def overview() -> dict[str, object]:
 app.include_router(feature_router)
 app.include_router(intake_router)
 for module in ROUTERS:
-    app.include_router(module.router)
+    # 一个模块可以导出多个路由器（handoff 含交接包与补审两组端点）
+    routers = getattr(module, "ROUTERS", None) or [module.router]
+    for sub_router in routers:
+        app.include_router(sub_router)
